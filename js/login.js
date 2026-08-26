@@ -1,7 +1,7 @@
 // Frontend demo credentials only. Replace this configuration with real backend authentication in production.
 const DEMO_AUTH = {
   userId: "shaikh009",
-  password: "123456789"
+  password: "lock"
 };
 
 const sessionKey = "student-discipline-authenticated";
