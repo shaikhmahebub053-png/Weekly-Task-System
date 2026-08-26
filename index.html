@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A simple day-wise task planner.">
+  <title>Weekly Tasks</title>
+  <script>if (sessionStorage.getItem("student-discipline-authenticated") !== "true") window.location.replace("login.html");</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="is-loading">
+  <div class="app-loading" role="status" aria-live="polite">Loading your week...</div>
+  <div class="mobile-menu-backdrop" id="mobile-menu-backdrop" hidden></div>
+  <main class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="brand-lockup"><span class="brand-mark">SD</span><span>Student<br>Discipline</span></div>
+      <nav class="sidebar-nav">
+        <a class="sidebar-link sidebar-link--active" href="#dashboard"><span>01</span>Dashboard</a>
+        <a class="sidebar-link" href="#your-task"><span>02</span>Your Task</a>
+        <a class="sidebar-link" href="#progress-title"><span>03</span>Your Progress</a>
+        <a class="sidebar-link" href="#goal-title"><span>04</span>My Goal</a>
+        <a class="sidebar-link" href="#history-title"><span>05</span>Weekly History</a>
+        <a class="sidebar-link" href="#settings-title"><span>06</span>Settings</a>
+        <button class="sidebar-link sidebar-logout" id="logout-button" type="button"><span>00</span>Log out</button>
+      </nav>
+      <p class="sidebar-footer">Build your week<br>one task at a time.</p>
+    </aside>
+    <header class="page-header">
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">&#9776;</button>
+      <div>
+        <p class="eyebrow">Student Discipline &amp; Tasks</p>
+        <h1 id="dashboard">Stay Consistent.<br>Stay Disciplined.</h1>
+        <p class="dashboard-intro">A calm place to plan your days, keep your promises, and see the work add up.</p>
+        <p class="week-label" id="week-label"></p>
+      </div>
+      <div class="date-mark" aria-hidden="true">
+        <span class="date-mark__day" id="date-mark-day"></span>
+        <span class="date-mark__month" id="date-mark-month"></span>
+      </div>
+    </header>
+
+    <section class="goal-section" id="my-goal" aria-labelledby="goal-title">
+      <div class="goal-copy">
+        <p class="eyebrow">Personal direction</p>
+        <h2 id="goal-title">My Goal</h2>
+        <div id="goal-display"></div>
+      </div>
+      <button class="goal-action" id="open-goal-modal" type="button">Set Goal</button>
+    </section>
+
+    <section class="day-picker" id="your-task" aria-labelledby="day-picker-title">
+      <div class="section-heading">
+        <h2 id="day-picker-title">Choose a day</h2>
+        <span class="selected-day-label" id="selected-day-label"></span>
+      </div>
+      <div class="day-tabs" id="day-tabs" role="tablist" aria-label="Days of the week"></div>
+    </section>
+
+    <section class="overview" aria-label="Task overview">
+      <div class="overview-title">
+        <p class="eyebrow">Daily overview</p>
+        <h2 id="overview-day"></h2>
+      </div>
+      <div class="stat-grid">
+        <div class="stat"><span class="stat__label">Total tasks</span><strong id="total-count">0</strong></div>
+        <div class="stat stat--green"><span class="stat__label">Completed</span><strong id="completed-count">0</strong></div>
+        <div class="stat stat--amber"><span class="stat__label">Pending</span><strong id="pending-count">0</strong></div>
+      </div>
+    </section>
+
+    <section class="progress-section" aria-labelledby="progress-title">
+      <div class="progress-heading">
+        <div>
+          <p class="eyebrow">Weekly momentum</p>
+          <h2 id="progress-title">Your Progress</h2>
+        </div>
+        <strong class="progress-percentage" id="progress-percentage">0%</strong>
+      </div>
+      <div class="progress-bar" role="progressbar" aria-labelledby="progress-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span id="progress-bar-fill"></span>
+      </div>
+      <div class="progress-stats" id="progress-stats"></div>
+      <div class="daily-performance">
+        <div class="section-heading">
+          <h3>Daily performance</h3>
+          <span class="daily-performance-note">Completed / finalized</span>
+        </div>
+        <div class="daily-list" id="daily-performance-list"></div>
+      </div>
+      <div class="past-weeks">
+        <div class="section-heading">
+          <h3 id="history-title">Weekly History</h3>
+          <span class="daily-performance-note">Completed weekly progress</span>
+        </div>
+        <div class="past-weeks-list" id="past-weeks-list"></div>
+         <div class="history-detail" id="history-detail" aria-live="polite"></div>
+         <div class="history-chart" id="history-chart" aria-label="Weekly completion chart"></div>
+      </div>
+    </section>
+
+    <section class="tasks-section" aria-labelledby="tasks-title">
+      <div class="section-heading section-heading--tasks">
+        <div>
+          <p class="eyebrow">Task list</p>
+          <h2 id="tasks-title"></h2>
+        </div>
+        <div class="task-actions">
+          <button class="add-task-button" id="open-task-modal" type="button">+ Write a Task</button>
+          <div class="day-navigation" aria-label="Change selected day">
+            <button class="icon-button" id="previous-day" type="button" aria-label="Previous day" title="Previous day">&#8592;</button>
+            <button class="icon-button" id="next-day" type="button" aria-label="Next day" title="Next day">&#8594;</button>
+          </div>
+        </div>
+      </div>
+      <div class="task-list" id="task-list" aria-live="polite"></div>
+      <div class="review-bar">
+        <div><strong>Daily review</strong><span id="review-status">Keep your day honest.</span></div>
+        <button class="review-button" id="finish-day-review" type="button">Finish Today's Review</button>
+      </div>
+    </section>
+    <section class="settings-section" aria-labelledby="settings-title">
+      <div><p class="eyebrow">Preferences</p><h2 id="settings-title">Settings</h2><p>Keep the planner quiet and focused.</p></div>
+      <label class="setting-row"><span>Reduce motion</span><input id="reduce-motion-setting" type="checkbox"><span class="toggle-ui" aria-hidden="true"></span></label>
+    </section>
+    <section class="reset-section" aria-labelledby="reset-data-title">
+      <div>
+        <p class="eyebrow">Danger zone</p>
+        <h2 id="reset-data-title">Reset All Data</h2>
+        <p>Delete all tasks, progress history, goals, weekly data, and saved settings from this device.</p>
+      </div>
+      <button class="reset-button" id="open-reset-modal" type="button">Reset All Data</button>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="task-modal" hidden>
+    <section class="task-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-heading">
+        <div>
+          <p class="eyebrow">New task</p>
+          <h2 id="modal-title">Add a task</h2>
+        </div>
+        <button class="modal-close" id="close-task-modal" type="button" aria-label="Close dialog">&times;</button>
+      </div>
+      <form id="task-form">
+        <label class="form-field">
+          <span>Task title</span>
+          <input id="task-title-input" name="title" type="text" maxlength="120" autocomplete="off" placeholder="What needs doing?" required>
+          <small class="form-error" id="title-error" aria-live="polite"></small>
+        </label>
+        <label class="form-field">
+          <span>Optional description</span>
+          <textarea id="task-description-input" name="description" rows="2" maxlength="240" placeholder="Add a little context"></textarea>
+        </label>
+        <label class="form-field">
+          <span>Priority</span>
+          <select id="task-priority-input" name="priority"><option value="medium">Medium</option><option value="high">High</option><option value="low">Low</option></select>
+        </label>
+        <label class="form-field">
+          <span>Day</span>
+          <select id="task-day-input" name="day"></select>
+        </label>
+        <div class="modal-actions">
+          <button class="cancel-button" id="cancel-task" type="button">Cancel</button>
+          <button class="save-button" id="task-form-submit" type="submit">Save Task</button>
+        </div>
+      </form>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="completion-modal" hidden>
+    <section class="task-modal confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="completion-modal-title">
+      <div class="modal-heading">
+        <div>
+          <p class="eyebrow">Complete task</p>
+          <h2 id="completion-modal-title">Are you really complete this task?</h2>
+        </div>
+        <button class="modal-close" id="close-completion-modal" type="button" aria-label="Close confirmation dialog">&times;</button>
+      </div>
+      <div class="modal-actions">
+        <button class="cancel-button" id="cancel-completion" type="button">Cancel</button>
+        <button class="save-button" id="confirm-completion" type="button">Confirm</button>
+      </div>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="failure-modal" hidden>
+    <section class="task-modal confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="failure-modal-title">
+      <div class="modal-heading">
+        <div>
+          <p class="eyebrow">Task status</p>
+          <h2 id="failure-modal-title">You Wasted 1 Day</h2>
+        </div>
+        <button class="modal-close" id="close-failure-modal" type="button" aria-label="Close failure confirmation dialog">&times;</button>
+      </div>
+      <div class="modal-actions">
+        <button class="cancel-button" id="cancel-failure" type="button">Cancel</button>
+        <button class="failure-confirm-button" id="confirm-failure" type="button">Confirm</button>
+      </div>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="emergency-edit-modal" hidden>
+    <section class="task-modal confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="emergency-edit-title">
+      <div class="modal-heading">
+        <div>
+          <p class="eyebrow">Emergency edit</p>
+          <h2 id="emergency-edit-title">Are you sure you need to change this task because of an emergency?</h2>
+        </div>
+        <button class="modal-close" id="close-emergency-edit" type="button" aria-label="Close emergency edit dialog">&times;</button>
+      </div>
+      <div class="modal-actions">
+        <button class="cancel-button" id="cancel-emergency-edit" type="button">Cancel</button>
+        <button class="emergency-confirm-button" id="confirm-emergency-edit" type="button">Confirm</button>
+      </div>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="goal-modal" hidden>
+    <section class="task-modal" role="dialog" aria-modal="true" aria-labelledby="goal-modal-title">
+      <div class="modal-heading">
+        <div>
+          <p class="eyebrow">Personal direction</p>
+          <h2 id="goal-modal-title">Set your goal</h2>
+        </div>
+        <button class="modal-close" id="close-goal-modal" type="button" aria-label="Close goal dialog">&times;</button>
+      </div>
+      <form id="goal-form">
+        <label class="form-field">
+          <span>Goal title</span>
+          <input id="goal-title-input" name="title" type="text" maxlength="80" autocomplete="off" placeholder="For example, Finish Java syllabus" required>
+        </label>
+        <label class="form-field">
+          <span>Goal value or description</span>
+          <textarea id="goal-description-input" name="description" rows="3" maxlength="240" placeholder="Describe what success looks like" required></textarea>
+        </label>
+        <label class="form-field">
+          <span>Optional percentage target</span>
+          <input id="goal-percentage-input" name="percentage" type="number" min="0" max="100" step="1" placeholder="85">
+        </label>
+        <small class="form-error" id="goal-error" aria-live="polite"></small>
+        <div class="modal-actions">
+          <button class="cancel-button" id="cancel-goal" type="button">Cancel</button>
+          <button class="save-button" type="submit">Save Goal</button>
+        </div>
+      </form>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="review-modal" hidden>
+    <section class="task-modal confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
+      <div class="modal-heading"><div><p class="eyebrow">Daily review</p><h2 id="review-modal-title">Finish Today's Review</h2></div><button class="modal-close" id="close-review-modal" type="button" aria-label="Close daily review dialog">&times;</button></div>
+      <div class="review-summary" id="review-summary"></div>
+      <p class="review-warning" id="review-warning"></p>
+      <div class="modal-actions"><button class="cancel-button" id="cancel-review" type="button">Cancel</button><button class="save-button" id="confirm-review" type="button">Confirm Review</button></div>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="reset-modal" hidden>
+    <section class="task-modal confirmation-modal reset-modal" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title" aria-describedby="reset-modal-message">
+      <div class="modal-heading">
+        <div>
+          <p class="eyebrow">Danger zone</p>
+          <h2 id="reset-modal-title">Reset Everything?</h2>
+        </div>
+        <button class="modal-close" id="close-reset-modal" type="button" aria-label="Close reset confirmation dialog">&times;</button>
+      </div>
+      <p class="reset-modal-message" id="reset-modal-message">This will permanently delete all your tasks, weekly progress, goals, history, and saved data from this device. This action cannot be undone.</p>
+      <label class="form-field reset-confirm-field" for="reset-confirmation-input">
+        <span>Type RESET to confirm</span>
+        <input id="reset-confirmation-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </label>
+      <div class="modal-actions">
+        <button class="cancel-button" id="cancel-reset" type="button">Cancel</button>
+        <button class="reset-confirm-button" id="confirm-reset" type="button" disabled>Yes, Reset Everything</button>
+      </div>
+    </section>
+  </div>
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <script src="storage.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

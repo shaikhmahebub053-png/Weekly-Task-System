@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sign in to Student Discipline & Tasks.">
+  <title>Sign in | Student Discipline & Tasks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+  <main class="login-shell">
+    <section class="login-intro" aria-label="Product introduction">
+      <div class="logo-mark">SD</div>
+      <p class="eyebrow">Student productivity workspace</p>
+      <h1>Student Discipline <span>&amp; Tasks</span></h1>
+      <p class="intro-copy">Plan deliberately. Show up consistently. Build a week you can be proud of.</p>
+    </section>
+    <section class="login-panel" aria-labelledby="login-title">
+      <p class="eyebrow">Welcome back</p>
+      <h2 id="login-title">Sign in to continue</h2>
+      <p class="panel-copy">Your focused week is waiting.</p>
+      <form id="login-form" novalidate>
+        <label class="field">
+          <span>User ID</span>
+          <input id="user-id" name="userId" type="text" autocomplete="username" required>
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <span class="password-wrap">
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+            <button id="toggle-password" class="password-toggle" type="button" aria-label="Show password" aria-pressed="false">Show</button>
+          </span>
+        </label>
+        <label class="remember"><input id="remember-me" type="checkbox"> <span>Remember me</span></label>
+        <p class="login-error" id="login-error" role="alert" aria-live="polite"></p>
+        <button class="login-button" id="login-button" type="submit">Log in</button>
+      </form>
+      <p class="demo-note">Frontend demo authentication. Replace the demo configuration before production use.</p>
+    </section>
+  </main>
+  <script src="js/login.js"></script>
+</body>
+</html>
